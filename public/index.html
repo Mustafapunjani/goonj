@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Goonj — every phone is a speaker</title>
+  <meta name="description" content="Play the same song on every phone and laptop at the same time.">
+  <meta name="theme-color" content="#0d0b14">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='12' width='6' height='16' rx='3' fill='%23ff4d8d'/%3E%3Crect x='13' y='4' width='6' height='24' rx='3' fill='%23c055c6'/%3E%3Crect x='22' y='9' width='6' height='19' rx='3' fill='%238b5cff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <!-- ============ HOME ============ -->
+  <main id="home" class="screen">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><span></span><span></span><span></span></div>
+      <h1>Goonj</h1>
+      <p>Every phone becomes a speaker.<br>Same song, same beat, way louder.</p>
+    </div>
+
+    <label class="field">
+      <span>Your device name</span>
+      <input id="nameInput" maxlength="24" placeholder="e.g. Mustafa's phone" autocomplete="nickname">
+    </label>
+
+    <button id="createBtn" class="btn primary big">Start a party</button>
+
+    <div class="divider"><span>or join one</span></div>
+
+    <form id="joinForm" class="join-row">
+      <input id="codeInput" maxlength="5" placeholder="CODE" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Party code">
+      <button class="btn" type="submit">Join</button>
+    </form>
+    <p id="homeError" class="error" role="alert"></p>
+  </main>
+
+  <!-- ============ PARTY ============ -->
+  <main id="party" class="screen hidden">
+    <header class="topbar">
+      <div>
+        <div class="label">Party code</div>
+        <div id="roomCode" class="code">-----</div>
+      </div>
+      <div class="topbar-actions">
+        <button id="inviteBtn" class="btn small">Invite</button>
+        <button id="leaveBtn" class="btn small ghost">Leave</button>
+      </div>
+    </header>
+
+    <section id="invitePanel" class="card invite hidden">
+      <img id="qrImg" alt="QR code to join this party" width="180" height="180">
+      <div>
+        <p>Scan with a phone camera, or open this link on any device, on any WiFi or mobile data:</p>
+        <div class="link-row">
+          <input id="inviteLink" readonly>
+          <button id="copyBtn" class="btn small">Copy</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card now">
+      <div id="ytBox" class="yt-box hidden">
+        <div class="yt-frame"><div id="ytPlayer"></div></div>
+        <p class="yt-hint">Video not starting on this phone? Tap it once.</p>
+      </div>
+      <div class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="now-title" id="nowTitle">Nothing playing</div>
+      <div class="now-sub" id="nowSub">Add songs below to get started</div>
+
+      <div class="progress" id="progress" role="slider" aria-label="Song position" tabindex="0">
+        <div class="bar" id="progressBar"></div>
+      </div>
+      <div class="times"><span id="timeCur">0:00</span><span id="timeDur">0:00</span></div>
+
+      <div class="controls">
+        <button id="prevBtn" class="icon-btn" aria-label="Previous">
+          <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>
+        </button>
+        <button id="playBtn" class="icon-btn play" aria-label="Play">
+          <svg class="i-play" viewBox="0 0 24 24"><path d="M7 4v16l14-8z"/></svg>
+          <svg class="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+        </button>
+        <button id="nextBtn" class="icon-btn" aria-label="Next">
+          <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
+        </button>
+      </div>
+      <p class="status" id="status"></p>
+      <p class="host-note" id="hostNote">The host controls the music. Anyone can add songs.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Songs</h2>
+        <label class="btn small primary" id="addLabel">
+          + Add songs
+          <input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac" multiple hidden>
+        </label>
+      </div>
+      <form id="ytForm" class="yt-row">
+        <input id="ytInput" placeholder="Paste a YouTube link" inputmode="url" autocomplete="off" aria-label="YouTube link">
+        <button class="btn small" type="submit">Add</button>
+      </form>
+      <div id="uploadStatus" class="upload-status hidden"><div class="upload-bar"></div><span></span></div>
+      <ol id="trackList" class="list"></ol>
+      <p id="emptyTracks" class="empty">No songs yet. Upload MP3s or paste a YouTube link from any device in the party.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>This device</h2><span class="sync-pill" id="syncPill">syncing…</span></div>
+
+      <label class="slider-row">
+        <span>Volume</span>
+        <input id="volume" type="range" min="0" max="1" step="0.01">
+      </label>
+
+      <label class="slider-row">
+        <span>Timing <b id="nudgeVal">0 ms</b></span>
+        <input id="nudge" type="range" min="-400" max="400" step="5">
+      </label>
+      <p class="hint">If this device sounds a little <b>late</b> (common with Bluetooth speakers), slide left. If it sounds <b>early</b>, slide right.</p>
+      <div class="row-btns">
+        <button id="beepBtn" class="btn small">Play sync test clicks</button>
+        <button id="nudgeReset" class="btn small ghost">Reset timing</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Devices <span id="memberCount" class="count"></span></h2></div>
+      <ul id="memberList" class="list members"></ul>
+    </section>
+
+    <footer class="foot">Tip: keep phones unlocked with the screen on while the party is playing.</footer>
+  </main>
+
+  <!-- ============ SOUND UNLOCK ============ -->
+  <div id="unlock" class="overlay hidden">
+    <button id="unlockBtn" class="btn primary big">Tap to turn on sound</button>
+    <p>Browsers only allow sound after a tap.</p>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="/vendor/blob-client.js" defer></script>
+  <script src="/app.js" defer></script>
+</body>
+</html>
